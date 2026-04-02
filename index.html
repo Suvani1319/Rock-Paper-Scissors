@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rock Paper Scissors – Ultimate</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pu:#7c3aed;--pu2:#a855f7;--cy:#0891b2;--cy2:#06b6d4;
+  --gr:#059669;--rd:#dc2626;--gd:#d97706;--gd2:#f59e0b;
+  --bg:#f8f7ff;--card:#ffffff;--card2:#fafafa;
+  --bdr:#e5e3f5;--bdr2:#d1cff0;
+  --txt:#1e1b4b;--muted:#6b7280;--light:#9ca3af;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);min-height:100vh;color:var(--txt);overflow-x:hidden;padding-bottom:3rem}
+.topbar{height:5px;background:linear-gradient(90deg,#7c3aed,#0891b2,#059669,#d97706,#dc2626,#7c3aed);background-size:200%;animation:slide 4s linear infinite}
+@keyframes slide{from{background-position:0%}to{background-position:200%}}
+.page{max-width:680px;margin:0 auto;padding:2rem 1.2rem}
+.ntitle{font-size:clamp(22px,5vw,36px);font-weight:800;text-align:center;background:linear-gradient(135deg,#7c3aed,#0891b2 50%,#059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1px;margin-bottom:4px}
+.nsub{text-align:center;font-size:12px;color:var(--muted);margin-bottom:1.8rem;letter-spacing:2px;text-transform:uppercase}
+.mbar{display:flex;justify-content:center;gap:8px;margin-bottom:1.4rem;flex-wrap:wrap}
+.mbtn{padding:9px 20px;border-radius:99px;border:2px solid var(--bdr2);background:var(--card2);color:var(--muted);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit;font-weight:500}
+.mbtn:hover:not(.active){border-color:var(--pu2);color:var(--pu);background:#faf5ff}
+.mbtn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.kbanner{display:none;text-align:center;margin-bottom:1rem;font-size:13px;color:var(--gd);font-weight:600;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.6rem 1rem}
+.kbanner.on{display:block}
+.sboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:1.4rem}
+.sside{background:var(--card);border:2px solid var(--bdr);border-radius:16px;padding:1rem;text-align:center;transition:all .3s;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.sside.left{border-color:#ddd6fe}
+.sside.right{border-color:#cffafe}
+.sside.left.winning{border-color:#7c3aed;box-shadow:0 4px 18px rgba(124,58,237,.2)}
+.sside.right.winning{border-color:#0891b2;box-shadow:0 4px 18px rgba(8,145,178,.2)}
+.sname{font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.snum{font-size:34px;font-weight:800;line-height:1}
+.sside.left .snum{color:#7c3aed}
+.sside.right .snum{color:#0891b2}
+.swins{font-size:11px;color:var(--light);margin-top:2px}
+.crown{font-size:18px;display:none}.crown.on{display:block}
+.smid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px}
+.sdnum{font-size:20px;font-weight:700;color:var(--gd)}
+.sdlbl{font-size:10px;color:var(--light);text-transform:uppercase;letter-spacing:.5px}
+.twrap{text-align:center;margin-bottom:1.2rem;display:none}
+.twrap.on{display:block}
+.tlabel{font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase}
+.p2w{display:none;background:#faf5ff;border:2px solid #ddd6fe;border-radius:12px;padding:.75rem 1rem;margin-bottom:1.2rem;text-align:center;font-size:13px;color:#7c3aed;font-weight:600}
+.p2w.on{display:block}
+.arena{background:var(--card);border:2px solid var(--bdr);border-radius:20px;padding:1.8rem 1.4rem;margin-bottom:1.2rem;text-align:center;min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.arena.wglow{border-color:#10b981;box-shadow:0 4px 24px rgba(16,185,129,.18)}
+.arena.lglow{border-color:#ef4444;box-shadow:0 4px 24px rgba(239,68,68,.18)}
+.arena.dglow{border-color:#f59e0b;box-shadow:0 4px 24px rgba(245,158,11,.15)}
+.arena.kglow{border-color:#f59e0b;box-shadow:0 0 30px rgba(245,158,11,.3),0 0 60px rgba(245,158,11,.1)}
+.aph{font-size:14px;color:var(--light)}
+.vsrow{display:flex;align-items:center;justify-content:center;gap:2.5rem}
+.mdis{text-align:center}
+.mej{font-size:56px;line-height:1;display:block;animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.mlbl{font-size:12px;color:var(--muted);margin-top:6px;font-weight:500}
+.vstxt{font-size:11px;color:var(--light);font-weight:700;letter-spacing:3px}
+.rtxt{font-size:17px;font-weight:700;margin-top:14px}
+.rwin{color:#059669}.rlose{color:#dc2626}.rdraw{color:#d97706}
+.rking{color:#d97706;animation:kpulse 1.4s ease infinite}
+.subr{font-size:12px;color:var(--light);margin-top:5px}
+.rflash{position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .1s}
+.fw{background:rgba(16,185,129,.06)}.fl{background:rgba(239,68,68,.06)}
+.clbl{font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.crow{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:1.2rem}
+.cbtn{background:var(--card);border:2px solid var(--bdr2);border-radius:18px;font-size:38px;cursor:pointer;width:100px;height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;transition:all .18s cubic-bezier(.34,1.3,.64,1);box-shadow:0 2px 8px rgba(0,0,0,.06);font-family:inherit;position:relative;overflow:hidden}
+.cbtn::after{content:'';position:absolute;inset:0;border-radius:16px;opacity:0;transition:opacity .2s}
+.cbtn:hover{transform:translateY(-5px) scale(1.06)}
+.cbtn:active{transform:scale(.93)}
+.cbtn:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.cbtn.rk:hover{border-color:#7c3aed;box-shadow:0 8px 24px rgba(124,58,237,.28)}
+.cbtn.rk:hover::after{background:radial-gradient(circle at center,rgba(124,58,237,.07),transparent 70%);opacity:1}
+.cbtn.pp:hover{border-color:#0891b2;box-shadow:0 8px 24px rgba(8,145,178,.28)}
+.cbtn.pp:hover::after{background:radial-gradient(circle at center,rgba(8,145,178,.07),transparent 70%);opacity:1}
+.cbtn.sc:hover{border-color:#dc2626;box-shadow:0 8px 24px rgba(220,38,38,.28)}
+.cbtn.sc:hover::after{background:radial-gradient(circle at center,rgba(220,38,38,.07),transparent 70%);opacity:1}
+.cbtn.km{border-color:#f59e0b;box-shadow:0 4px 14px rgba(245,158,11,.2)}
+.blbl{font-size:10px;color:var(--muted);letter-spacing:.5px;font-weight:600;text-transform:uppercase}
+.psec{background:var(--card);border:2px solid var(--bdr);border-radius:16px;padding:1rem 1.25rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ptitle{font-size:11px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.plbl{font-size:12px;color:var(--txt);width:76px;font-weight:500}
+.ptrack{flex:1;height:6px;background:#f3f4f6;border-radius:99px;overflow:hidden}
+.pfill{height:100%;border-radius:99px;transition:width .5s ease}
+.ppct{font-size:11px;color:var(--muted);width:32px;text-align:right}
+.kboard{display:none;background:var(--card);border:2px solid #fde68a;border-radius:16px;padding:1rem 1.25rem;margin-bottom:1.2rem;box-shadow:0 2px 12px rgba(245,158,11,.1)}
+.kboard.on{display:block}
+.kbtitle{font-size:11px;color:var(--gd);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.kbrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fef3c7;font-size:13px}
+.kbrow:last-child{border-bottom:none}
+.kbrank{color:var(--gd);width:26px;font-weight:700}
+.kbname{flex:1;color:var(--txt);font-weight:500}
+.kbw{color:#059669;font-weight:700}
+.hsec{background:var(--card);border:2px solid var(--bdr);border-radius:16px;padding:1rem 1.25rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.htop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hlbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.sbadge{font-size:11px;padding:3px 9px;border-radius:99px;border:2px solid #f59e0b;color:#d97706;background:#fffbeb;display:none;font-weight:600}
+.sbadge.on{display:inline}
+.hpills{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;max-height:76px;overflow-y:auto}
+.hpill{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--bdr2);color:var(--muted);background:#fafafa}
+.hw{color:#065f46;background:#d1fae5;border-color:#6ee7b7}
+.hl{color:#7f1d1d;background:#fee2e2;border-color:#fca5a5}
+.hd{color:#78350f;background:#fef3c7;border-color:#fcd34d}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--light);flex:1;line-height:1.6}
+.rbtn{background:transparent;border:2px solid var(--bdr2);border-radius:10px;padding:7px 16px;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .2s;font-weight:500}
+.rbtn:hover{border-color:#dc2626;color:#dc2626;background:#fff5f5}
+.cpc{position:fixed;width:9px;height:15px;border-radius:2px;top:-20px;z-index:999;pointer-events:none;animation:cfall linear forwards}
+@keyframes pop{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes kpulse{0%,100%{color:#d97706}50%{color:#f59e0b}}
+@keyframes slidein{from{transform:translateY(-12px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+.si{animation:slidein .32s ease both}
+.shakeanim{animation:shake .4s ease}
+.bumpanm{animation:bump .32s ease}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="page">
+  <div class="ntitle">✊ Rock · Paper · Scissors</div>
+  <div class="nsub">Ultimate Edition · Smart AI · 3 Modes</div>
+  <div class="mbar">
+    <button class="mbtn active" onclick="setMode('hva')" id="btn-hva">🤖 Human vs AI</button>
+    <button class="mbtn" onclick="setMode('hvh')" id="btn-hvh">🎮 Human vs Human</button>
+    <button class="mbtn" onclick="setMode('king')" id="btn-king">👑 King Mode</button>
+  </div>
+  <div class="kbanner" id="kbanner">👑 KING MODE — First to 5 wins takes the crown!</div>
+  <div class="sboard">
+    <div class="sside left" id="side-l">
+      <div class="sname" id="nm-l">YOU</div>
+      <div class="snum" id="s-l">0</div>
+      <div class="swins" id="w-l">0 wins</div>
+      <span class="crown" id="cr-l">👑</span>
+    </div>
+    <div class="smid">
+      <div class="sdnum" id="s-d">0</div>
+      <div class="sdlbl">Draws</div>
+    </div>
+    <div class="sside right" id="side-r">
+      <div class="sname" id="nm-r">AI</div>
+      <div class="snum" id="s-r">0</div>
+      <div class="swins" id="w-r">0 wins</div>
+      <span class="crown" id="cr-r">👑</span>
+    </div>
+  </div>
+  <div class="twrap" id="twrap">
+    <div class="tlabel">Time left to pick</div>
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r="30" fill="none" stroke="#e5e7eb" stroke-width="5"/>
+      <circle id="tarc" cx="36" cy="36" r="30" fill="none" stroke="#7c3aed" stroke-width="5"
+        stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="0"
+        transform="rotate(-90 36 36)" style="transition:stroke-dashoffset .25s linear,stroke .3s"/>
+      <text x="36" y="41" text-anchor="middle" font-size="22" font-weight="800"
+        fill="#1e1b4b" font-family="Segoe UI,system-ui,sans-serif" id="tnum">5</text>
+    </svg>
+  </div>
+  <div class="p2w" id="p2w">🔒 Player 1 has chosen — Player 2, make your move!</div>
+  <div class="arena" id="arena">
+    <div class="rflash" id="rflash"></div>
+    <p class="aph">Pick a mode above, then choose your move ✊✋✌️</p>
+  </div>
+  <div class="clbl" id="clbl">Choose your move</div>
+  <div class="crow">
+    <button class="cbtn rk" id="bR" onclick="pick('R')">✊<span class="blbl">Rock</span></button>
+    <button class="cbtn pp" id="bP" onclick="pick('P')">✋<span class="blbl">Paper</span></button>
+    <button class="cbtn sc" id="bS" onclick="pick('S')">✌️<span class="blbl">Scissors</span></button>
+  </div>
+  <div class="psec" id="psec">
+    <div class="ptitle">AI Prediction — Your move probability</div>
+    <div class="prow"><span class="plbl">✊ Rock</span><div class="ptrack"><div class="pfill" id="pb-R" style="width:33%;background:#7c3aed"></div></div><span class="ppct" id="pp-R">33%</span></div>
+    <div class="prow"><span class="plbl">✋ Paper</span><div class="ptrack"><div class="pfill" id="pb-P" style="width:33%;background:#0891b2"></div></div><span class="ppct" id="pp-P">33%</span></div>
+    <div class="prow"><span class="plbl">✌️ Scissors</span><div class="ptrack"><div class="pfill" id="pb-S" style="width:33%;background:#dc2626"></div></div><span class="ppct" id="pp-S">33%</span></div>
+  </div>
+  <div class="kboard" id="kboard">
+    <div class="kbtitle">👑 King Leaderboard — First to 5 wins!</div>
+    <div class="kbrow"><span class="kbrank">#1</span><span class="kbname" id="kn1">—</span><span class="kbw" id="kw1">0</span></div>
+    <div class="kbrow"><span class="kbrank">#2</span><span class="kbname" id="kn2">—</span><span class="kbw" id="kw2">0</span></div>
+    <div class="kbrow"><span class="kbrank" style="color:var(--light)">#</span><span class="kbname" style="color:var(--muted)">Draws</span><span class="kbw" style="color:var(--gd)" id="kwd">0</span></div>
+  </div>
+  <div class="hsec">
+    <div class="htop">
+      <span class="hlbl">Round History</span>
+      <span class="sbadge" id="sbadge">🔥 streak</span>
+    </div>
+    <div class="hpills" id="hist"></div>
+  </div>
+  <div class="frow">
+    <p class="hint" id="hint">The AI studies your move frequency each round and plays the counter to your most-used move.</p>
+    <button class="rbtn" onclick="resetGame()">↺ Reset</button>
+  </div>
+</div>
+<script>
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+document.addEventListener('click',()=>{if(AC.state==='suspended')AC.resume();},{once:true});
+const boop=(f,t,d,v=.22,delay=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=t;o.frequency.setValueAtTime(f,AC.currentTime+delay);g.gain.setValueAtTime(v,AC.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+delay+d);o.start(AC.currentTime+delay);o.stop(AC.currentTime+delay+d+.02);};
+const sClick=()=>boop(480,'sine',.07,.1);
+const sWin=()=>{boop(523,'sine',.1,.2);boop(659,'sine',.12,.22,.12);boop(784,'sine',.18,.26,.24);};
+const sLose=()=>{boop(280,'sawtooth',.08,.18);boop(200,'sawtooth',.16,.18,.1);};
+const sDraw=()=>{boop(440,'triangle',.14,.18);boop(440,'triangle',.12,.1,.16);};
+const sKing=()=>[523,659,784,1047].forEach((f,i)=>boop(f,'sine',.18,.26,i*.1));
+const sTick=()=>boop(780,'sine',.05,.08);
+
+const MV=['R','P','S'];
+const EM={R:'✊',P:'✋',S:'✌️'};
+const NM={R:'Rock',P:'Paper',S:'Scissors'};
+const BT={R:'S',P:'R',S:'P'};
+const CT={R:'P',P:'S',S:'R'};
+const CCOLS=['#7c3aed','#0891b2','#059669','#d97706','#dc2626','#a855f7','#06b6d4','#f59e0b'];
+
+let mode='hva',cnt={R:1,P:1,S:1},sc={l:0,r:0,d:0};
+let p1mv=null,awP2=false,streak=0,strWin='';
+let tSec=5,tIv=null,busy=false,gameOver=false;
+const KING=5,TMAX=5,CIRC=2*Math.PI*30;
+
+function setMode(m){
+  mode=m;resetGame();
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+m).classList.add('active');
+  const iK=m==='king',iH=m==='hvh';
+  document.getElementById('kbanner').classList.toggle('on',iK);
+  document.getElementById('kboard').classList.toggle('on',iK);
+  document.getElementById('psec').style.display=iH?'none':'block';
+  document.getElementById('nm-l').textContent=iH?'Player 1':'You';
+  document.getElementById('nm-r').textContent=iH?'Player 2':'AI';
+  document.getElementById('kn1').textContent=iH?'Player 1':'You';
+  document.getElementById('kn2').textContent=iH?'Player 2':'AI';
+  document.getElementById('hint').textContent=iH
+    ?'Pass the device — Player 1 picks first, then Player 2 picks secretly.'
+    :iK?'First to '+KING+' wins is crowned King! The AI adapts with every round.'
+    :'The AI studies your move frequency each round and plays the counter to your most-used move.';
+  document.getElementById('twrap').className='twrap'+(iH?'':' on');
+  if(!iH)startTimer();
+}
+
+function startTimer(){
+  clearInterval(tIv);tSec=TMAX;updTimer(tSec);
+  tIv=setInterval(()=>{
+    tSec--;updTimer(tSec);
+    if(tSec>0)sTick();
+    if(tSec<=0){
+      clearInterval(tIv);
+      // NO auto-play — just pulse buttons to remind the human to pick
+      if(!busy&&!gameOver&&mode!=='hvh'){
+        ['bR','bP','bS'].forEach(id=>{
+          const b=document.getElementById(id);
+          if(!b||b.disabled)return;
+          b.classList.add('bumpanm');
+          setTimeout(()=>b.classList.remove('bumpanm'),340);
+        });
+        setTimeout(()=>{if(!busy&&!gameOver&&mode!=='hvh')startTimer();},500);
+      }
+    }
+  },1000);
+}
+
+function updTimer(s){
+  const arc=document.getElementById('tarc'),tn=document.getElementById('tnum');
+  if(!arc)return;
+  arc.setAttribute('stroke-dashoffset',(CIRC*(1-Math.max(0,s)/TMAX)).toFixed(1));
+  arc.setAttribute('stroke',s<=2?'#dc2626':s<=3?'#d97706':'#7c3aed');
+  if(tn)tn.textContent=Math.max(0,s);
+}
+
+function aiMove(){return CT[MV.reduce((a,b)=>cnt[a]>=cnt[b]?a:b)];}
+function updProbs(){
+  const tot=cnt.R+cnt.P+cnt.S;
+  MV.forEach(m=>{
+    const p=Math.round(cnt[m]/tot*100);
+    const el=document.getElementById('pb-'+m),pe=document.getElementById('pp-'+m);
+    if(el)el.style.width=p+'%';if(pe)pe.textContent=p+'%';
+  });
+}
+
+function disBtn(){['bR','bP','bS'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true;});}
+function enBtn(){['bR','bP','bS'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=false;});}
+
+function pick(mv){
+  if(busy||gameOver)return;
+  sClick();
+  if(mode==='hvh'){
+    if(!awP2){
+      p1mv=mv;awP2=true;
+      document.getElementById('p2w').classList.add('on');
+      document.getElementById('clbl').textContent='Player 2 — choose your move';
+      setArena('<p class="aph" style="color:#7c3aed;font-weight:600">Player 1 locked in — Player 2, your turn!</p>');
+    } else {
+      awP2=false;
+      document.getElementById('p2w').classList.remove('on');
+      document.getElementById('clbl').textContent='Player 1 — choose your move';
+      resolve(p1mv,mv,'Player 1','Player 2');p1mv=null;
+    }
+    return;
+  }
+  // Human picks → AI responds immediately. Human must always initiate.
+  clearInterval(tIv);busy=true;disBtn();
+  const ai=aiMove();cnt[mv]++;updProbs();
+  resolve(mv,ai,'You','AI');
+}
+
+function resolve(lm,rm,nl,nr){
+  let out,cls;
+  if(lm===rm){out='draw';cls='rdraw';sc.d++;sDraw();}
+  else if(BT[lm]===rm){out='win';cls='rwin';sc.l++;sWin();}
+  else{out='lose';cls='rlose';sc.r++;sLose();}
+
+  if(out==='win'){streak=strWin==='l'?streak+1:1;strWin='l';}
+  else if(out==='lose'){streak=strWin==='r'?streak+1:1;strWin='r';}
+  else{streak=0;strWin='';}
+
+  updScore();addHist(lm,rm,out);updStreak();
+
+  let rMsg=out==='draw'?"It's a Draw!":out==='win'?nl+' Wins! 🎉':nr+' Wins!';
+  let extra='';
+  if(streak>=3&&out!=='draw')extra='<p class="rtxt rking">🔥 '+streak+'-Round Streak!</p>';
+
+  let isKingWin=false;
+  if(mode==='king'&&out!=='draw'){
+    const ks=out==='win'?sc.l:sc.r;
+    if(ks>=KING){
+      const kn=out==='win'?nl:nr;
+      rMsg='👑 '+kn+' is the KING!';cls='rking';
+      sKing();spawnConf();isKingWin=true;gameOver=true;
+      showCrown(out==='win'?'l':'r');
+      clearInterval(tIv);
+      document.getElementById('twrap').classList.remove('on');
+      document.getElementById('side-'+(out==='win'?'l':'r')).classList.add('winning');
+    }
+  }
+
+  const arena=document.getElementById('arena');
+  arena.className='arena '+(out==='win'?'wglow':out==='lose'?'lglow':'dglow')+(isKingWin?' kglow':'');
+  setArena(
+    '<div class="rflash '+(out==='win'?'fw':out==='lose'?'fl':'')+'" id="rflash"></div>'+
+    '<div class="vsrow si">'+
+      '<div class="mdis"><span class="mej">'+EM[lm]+'</span><div class="mlbl">'+nl+' &middot; '+NM[lm]+'</div></div>'+
+      '<span class="vstxt">VS</span>'+
+      '<div class="mdis"><span class="mej">'+EM[rm]+'</span><div class="mlbl">'+nr+' &middot; '+NM[rm]+'</div></div>'+
+    '</div>'+
+    '<p class="rtxt '+cls+'">'+rMsg+'</p>'+extra+
+    '<p class="subr">'+NM[lm]+' vs '+NM[rm]+'</p>'
+  );
+
+  const fl=document.getElementById('rflash');
+  if(fl){fl.style.opacity='1';setTimeout(()=>{if(fl)fl.style.opacity='0';},180);}
+  if(out==='lose'){setTimeout(()=>{arena.classList.add('shakeanim');setTimeout(()=>arena.classList.remove('shakeanim'),420);},50);}
+
+  if(!isKingWin){
+    document.getElementById('side-l').classList.toggle('winning',sc.l>sc.r);
+    document.getElementById('side-r').classList.toggle('winning',sc.r>sc.l);
+  }
+
+  // Re-enable buttons so human can play next round — AI never triggers itself
+  setTimeout(()=>{
+    busy=false;
+    if(!gameOver){enBtn();if(mode!=='hvh')startTimer();}
+  },480);
+}
+
+function setArena(html){document.getElementById('arena').innerHTML=html;}
+
+function updScore(){
+  document.getElementById('s-l').textContent=sc.l;
+  document.getElementById('s-r').textContent=sc.r;
+  document.getElementById('s-d').textContent=sc.d;
+  document.getElementById('w-l').textContent=sc.l+' wins';
+  document.getElementById('w-r').textContent=sc.r+' wins';
+  document.getElementById('kw1').textContent=sc.l;
+  document.getElementById('kw2').textContent=sc.r;
+  document.getElementById('kwd').textContent=sc.d;
+}
+function showCrown(side){
+  document.getElementById('cr-l').classList.toggle('on',side==='l');
+  document.getElementById('cr-r').classList.toggle('on',side==='r');
+}
+function addHist(lm,rm,out){
+  const p=document.createElement('span');
+  p.className='hpill '+(out==='win'?'hw':out==='lose'?'hl':'hd');
+  p.textContent=NM[lm][0]+' v '+NM[rm][0];
+  const h=document.getElementById('hist');h.appendChild(p);h.scrollTop=h.scrollHeight;
+}
+function updStreak(){
+  const b=document.getElementById('sbadge');
+  if(streak>=3){b.textContent='🔥 '+streak+'-streak';b.classList.add('on');}
+  else b.classList.remove('on');
+}
+function spawnConf(){
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');el.className='cpc';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=CCOLS[Math.floor(Math.random()*CCOLS.length)];
+    el.style.animationDuration=(Math.random()*2+1.5)+'s';
+    el.style.animationDelay=Math.random()*.8+'s';
+    el.style.transform='rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),(Math.random()*2+2.5)*1000);
+  }
+}
+function resetGame(){
+  clearInterval(tIv);busy=false;gameOver=false;awP2=false;p1mv=null;streak=0;strWin='';
+  cnt={R:1,P:1,S:1};sc={l:0,r:0,d:0};
+  ['s-l','s-r','s-d'].forEach(id=>document.getElementById(id).textContent='0');
+  ['w-l','w-r'].forEach(id=>document.getElementById(id).textContent='0 wins');
+  ['kw1','kw2','kwd'].forEach(id=>document.getElementById(id).textContent='0');
+  document.getElementById('hist').innerHTML='';
+  document.getElementById('sbadge').classList.remove('on');
+  document.getElementById('cr-l').classList.remove('on');
+  document.getElementById('cr-r').classList.remove('on');
+  document.getElementById('p2w').classList.remove('on');
+  document.getElementById('side-l').classList.remove('winning');
+  document.getElementById('side-r').classList.remove('winning');
+  document.getElementById('clbl').textContent='Choose your move';
+  document.getElementById('arena').className='arena';
+  setArena('<p class="aph">Pick a mode above, then choose your move ✊✋✌️</p>');
+  updProbs();enBtn();
+  const iH=mode==='hvh';
+  document.getElementById('twrap').className='twrap'+(iH?'':' on');
+  if(!iH)startTimer();
+}
+
+updProbs();setMode('hva');
+</script>
+</body>
+</html>
